@@ -3,90 +3,106 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Intro Firfleet</title>
+    <title>Firfleet Intro</title>
     <style>
-        /* Memastikan video memenuhi seluruh skrin */
-        body, html {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background-color: #000;
+        html, body {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            background-color: #000; overflow: hidden; font-family: 'Arial', sans-serif;
         }
 
-        #intro-container {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+        /* Container Video */
+        #video-container {
+            position: fixed; top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            z-index: 1; background: #000;
         }
 
         video {
-            width: 100%;
-            height: 100%;
-            object-fit: cover; /* Video tidak akan nampak penyet */
+            width: 100%; height: 100%;
+            object-fit: cover; /* Paksa Fullscreen tanpa bar hitam */
+            display: none; /* Sembunyi video sampai user klik */
         }
 
-        /* Butang Skip (Pilihan) */
-        #skip-btn {
-            position: absolute;
-            bottom: 30px;
-            right: 30px;
-            padding: 10px 20px;
-            background: rgba(255, 255, 255, 0.2);
-            color: white;
-            border: 1px solid white;
+        /* Overlay Butang Start */
+        #overlay {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            background: #000; z-index: 10;
             cursor: pointer;
-            font-family: sans-serif;
-            border-radius: 5px;
-            z-index: 10;
+        }
+
+        .btn-start {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            color: #fff;
+            background: transparent;
+            border: 2px solid #fff;
+            border-radius: 50px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: 0.3s;
+        }
+
+        .btn-start:hover {
+            background: #fff;
+            color: #000;
+        }
+
+        .loading-text {
+            color: #555;
+            margin-top: 15px;
+            font-size: 0.8rem;
         }
     </style>
 </head>
 <body>
 
-    <div id="intro-container">
-        <button id="skip-btn" onclick="goToSite()">Skip Intro</button>
-        
-        <video id="intro-video" autoplay muted playsinline>
-            <!-- Gantikan URL ini dengan direct link video GitHub anda -->
-            <source src="https://fde-x.github.io/nama-repo-video/intro.mp4" type="video/mp4">
-            Browser anda tidak menyokong video.
+    <!-- Skrin Click-to-Start (Wajib ada untuk suara) -->
+    <div id="overlay" onclick="startExperience()">
+        <div class="btn-start">Enter Experience</div>
+        <div class="loading-text">Klik untuk memulakan intro dengan audio</div>
+    </div>
+
+    <div id="video-container">
+        <video id="intro-video" playsinline>
+            <source src="https://github.com/FDE-X/flexdata/raw/main/assets/intro.mp4" type="video/mp4">
         </video>
     </div>
 
     <script>
-        const video = document.getElementById('https://github.com/FDE-X/flexdata/raw/main/assets/intro.mp4');
+        const video = document.getElementById('intro-video');
+        const overlay = document.getElementById('overlay');
         const targetURL = "https://fde-x.github.io/Firfleet";
 
-        // Fungsi untuk redirect
-        function goToSite() {
-            window.location.replace(targetURL); 
-            // Menggunakan .replace supaya bila user tekan 'Back', 
-            // mereka tak masuk balik ke video intro tadi.
+        function startExperience() {
+            // 1. Sembunyikan overlay butang
+            overlay.style.display = 'none';
+            
+            // 2. Tunjukkan video
+            video.style.display = 'block';
+
+            // 3. Pastikan video tidak muted dan mainkan
+            video.muted = false; 
+            video.play().catch(error => {
+                console.log("Video play failed:", error);
+                window.location.replace(targetURL); // Jika gagal, terus skip
+            });
         }
 
-        // 1. Redirect bila video TAMAT
+        // Redirect bila video tamat
         video.onended = function() {
-            goToSite();
+            window.location.replace(targetURL);
         };
 
-        // 2. Backup: Jika video tersangkut/tak load, redirect selepas 10 saat
+        // Safety Net: Jika video tak load/error selepas 15 saat
         setTimeout(() => {
-            goToSite();
-        }, 10000); 
-
-        // 3. Pastikan video autoplay (sesetengah browser block walaupun muted)
-        window.addEventListener('load', () => {
-            video.play().catch(error => {
-                console.log("Autoplay disekat, memerlukan interaksi user.");
-            });
-        });
+            if (video.paused && overlay.style.display === 'none') {
+                window.location.replace(targetURL);
+            }
+        }, 15000);
     </script>
 
 </body>
